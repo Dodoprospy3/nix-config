@@ -10,15 +10,15 @@
 	boot.loader.systemd-boot.enable = true;
 	boot.loader.efi.canTouchEfiVariables = true;
 
-	networking.hostName = "McLaptopface"; # Define your hostname.
-# networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
+	networking.hostName = "nixos"; # Define your hostname.
+	networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
 
 # Configure network proxy if necessary
 # networking.proxy.default = "http://user:password@proxy:port/";
 # networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
 
 # Enable networking
-		networking.networkmanager.enable = true;
+	networking.networkmanager.enable = true;
 
 # Set your time zone.
 	time.timeZone = "Asia/Kuwait";
@@ -65,6 +65,9 @@
 	# touchpad support
 	services.libinput.enable = true;
 
+	programs.uwsm.enable = true;
+
+	# zsh my beloved
 	programs.zsh.enable = true;
 
 	users.users."adam" = {
@@ -74,7 +77,6 @@
 		extraGroups = [ "networkmanager" "wheel" ];
 		packages = with pkgs; [];
 	};
-
 
 
 # git
@@ -111,6 +113,15 @@
 			tmux
 			sl
 			espeak
+			waybar
+			rofi
+			pavucontrol
+			wl-clipboard
+			cmatrix
+			swaynotificationcenter
+			awww
+			quickshell
+			kdePackages.dolphin
 		];
 
 # Some programs need SUID wrappers, can be configured further or are
@@ -130,7 +141,7 @@
 
 	nix.settings.experimental-features = [
 		"nix-command"
-			"flakes"
+		"flakes"
 	];
 
 # Open ports in the firewall.
