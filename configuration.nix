@@ -1,7 +1,3 @@
-# Edit this configuration file to define what should be installed on
-# your system. Help is available in the configuration.nix(5) man page, on
-# https://search.nixos.org/options and in the NixOS manual (`nixos-help`).
-
 { config, pkgs, ... }:
 
 {
@@ -41,25 +37,17 @@
 		LC_TELEPHONE = "en_US.UTF-8";
 		LC_TIME = "en_US.UTF-8";
 	};
-
-# Enable the X11 windowing system.
-# You can disable this if you're only using the Wayland session.
 	services.xserver.enable = true;
 
-# Enable the KDE Plasma Desktop Environment.
 	services.displayManager.sddm.enable = true;
-	services.desktopManager.plasma6.enable = true;
 
-# Configure keymap in X11
 	services.xserver.xkb = {
 		layout = "us";
 		variant = "";
 	};
 
-# Enable CUPS to print documents.
 	services.printing.enable = true;
 
-# Enable sound with pipewire.
 	services.pulseaudio.enable = false;
 	security.rtkit.enable = true;
 	services.pipewire = {
@@ -67,26 +55,23 @@
 		alsa.enable = true;
 		alsa.support32Bit = true;
 		pulse.enable = true;
-# If you want to use JACK applications, uncomment this
-# jack.enable = true;
+		jack.enable = true;
 	};
 
-# Enable touchpad support (enabled default in most desktopManager).
-# services.libinput.enable = true;
+	# touchpad support
+	services.libinput.enable = true;
 
 	programs.zsh.enable = true;
 
-# Define a user account. Don't forget to set a password with ‘passwd’.
 	users.users."adam" = {
 		shell = pkgs.zsh;
 		isNormalUser = true;
 		description = "adam";
 		extraGroups = [ "networkmanager" "wheel" ];
-		packages = with pkgs; [
-			kdePackages.kate
-#  thunderbird
-		];
+		packages = with pkgs; [];
 	};
+
+
 
 # git
 	programs.git = {
@@ -105,15 +90,14 @@
 	};
 
 
-# Install firefox.
-	programs.firefox.enable = true;
-
 # Allow unfree packages
 	nixpkgs.config.allowUnfree = true;
+
 
 # List packages installed in system profile.
 # You can use https://search.nixos.org/ to find more packages (and options).
 		environment.systemPackages = with pkgs; [
+			firefox
 			vim 
 			wget
 			discord
@@ -121,6 +105,8 @@
 			keyd
 			ghostty
 			tmux
+			sl
+			espeak
 		];
 
 # Some programs need SUID wrappers, can be configured further or are
@@ -137,6 +123,11 @@
 	services.openssh.enable = true;
 
 	programs.ssh.startAgent = true;
+
+	nix.settings.experimental-features = [
+		"nix-command"
+			"flakes"
+	];
 
 # Open ports in the firewall.
 # networking.firewall.allowedTCPPorts = [ ... ];
