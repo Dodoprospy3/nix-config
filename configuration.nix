@@ -40,6 +40,9 @@
 	services.xserver.enable = true;
 
 	services.displayManager.sddm.enable = true;
+	programs.hyprland = {
+		enable = true;
+	};
 
 	services.xserver.xkb = {
 		layout = "us";
