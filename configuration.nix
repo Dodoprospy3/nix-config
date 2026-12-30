@@ -1,29 +1,29 @@
-{ config, pkgs, ... }:
-
+{ config, pkgs, inputs, ... }: 
 {
-	imports =
-		[ # Include the results of the hardware scan.
+	imports = [
+		# Include the results of the hardware scan.
 		./hardware-configuration.nix
-		];
+			inputs.home-manager.nixosModules.default
+	];
 
-# Use the systemd-boot EFI boot loader.
+	# Use the systemd-boot EFI boot loader.
 	boot.loader.systemd-boot.enable = true;
 	boot.loader.efi.canTouchEfiVariables = true;
 
 	networking.hostName = "nixos"; # Define your hostname.
-	networking.wireless.enable = true;  # Enables wireless support via wpa_supplicant.
+	networking.wireless.enable = true; # Enables wireless support via wpa_supplicant.
 
-# Configure network proxy if necessary
-# networking.proxy.default = "http://user:password@proxy:port/";
-# networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
+	# Configure network proxy if necessary
+	# networking.proxy.default = "http://user:password@proxy:port/";
+	# networking.proxy.noProxy = "127.0.0.1,localhost,internal.domain";
 
-# Enable networking
+	# Enable networking
 	networking.networkmanager.enable = true;
 
-# Set your time zone.
+	# Set your time zone.
 	time.timeZone = "Asia/Kuwait";
 
-# Select internationalisation properties.
+	# Select internationalisation properties.
 	i18n.defaultLocale = "en_US.UTF-8";
 
 	i18n.extraLocaleSettings = {
@@ -74,12 +74,18 @@
 		shell = pkgs.zsh;
 		isNormalUser = true;
 		description = "adam";
-		extraGroups = [ "networkmanager" "wheel" ];
+		extraGroups = ["networkmanager" "wheel"];
 		packages = with pkgs; [];
 	};
 
+	home-manager = {
+		extraSpecialArgs = {inherit inputs;};
+		users = {
+			"adam" = import ./home.nix;
+		};
+	};
 
-# git
+	# git
 	programs.git = {
 		enable = true;
 		config = {
@@ -89,89 +95,168 @@
 		};
 	};
 
-# neovim
+	# neovim
 	programs.neovim = {
 		enable = true;
 		defaultEditor = true;
 	};
 
-
-# Allow unfree packages
+	# Allow unfree packages
 	nixpkgs.config.allowUnfree = true;
 
+	services.udisks2.enable = true;
 
-# List packages installed in system profile.
-# You can use https://search.nixos.org/ to find more packages (and options).
-		environment.systemPackages = with pkgs; [
-			firefox
-			vim 
-			wget
-			discord
-			chromium
-			keyd
-			ghostty
-			tmux
-			sl
-			espeak
-			waybar
-			rofi
-			pavucontrol
-			wl-clipboard
-			cmatrix
-			swaynotificationcenter
-			awww
-			quickshell
-			kdePackages.dolphin
-		];
+	# List packages installed in system profile.
+	# You can use https://search.nixos.org/ to find more packages (and options).
+	environment.systemPackages = with pkgs; [
+		firefox
+		vim
+		wget
+		discord
+		chromium
+		keyd
+		ghostty
+		tmux
+		sl
+		espeak
+		waybar
+		rofi
+		pavucontrol
+		wl-clipboard
+		cmatrix
+		swaynotificationcenter
+		awww
+		quickshell
+		kdePackages.qtdeclarative
+		kdePackages.qttools
+		kdePackages.dolphin
+		yaru-theme
+		cowsay
+		fortune
+		lolcat
+		figlet
+		zoxide
+		gimp
+		xdg-utils
+		htop
+		btop
+		mpv
+		vlc
+		ripgrep
+		basedpyright
+		bash-language-server
+		clang-tools
+		emmet-ls
+		gopls
+		vscode-langservers-extracted
+		inputs.zen-browser.packages.${pkgs.stdenv.hostPlatform.system}.default
+		opencode
+		unzip
+		fd
+		tree-sitter
+		go
+		nodejs
+		python3
+		rustc
+		cargo
+		ruby
+		gcc
+		gnumake
+		alejandra
+		nwg-displays
+		flameshot
+		inputs.antigravity-nix.packages.x86_64-linux.default
+		inputs.antigravity-nix.packages.x86_64-linux.google-antigravity-ide
+		inputs.antigravity-nix.packages.x86_64-linux.google-antigravity-cli
+	];
 
-# Some programs need SUID wrappers, can be configured further or are
-# started in user sessions.
-# programs.mtr.enable = true;
-# programs.gnupg.agent = {
-#   enable = true;
-#   enableSSHSupport = true;
-# };
+	# Some programs need SUID wrappers, can be configured further or are
+	# started in user sessions.
+	# programs.mtr.enable = true;
+	# programs.gnupg.agent = {
+	#   enable = true;
+	#   enableSSHSupport = true;
+	# };
 
-# List services that you want to enable:
+	# List services that you want to enable:
 
-# Enable the OpenSSH daemon.
+	# Enable the OpenSSH daemon.
 	services.openssh.enable = true;
 
 	programs.ssh.startAgent = true;
 
 	nix.settings.experimental-features = [
 		"nix-command"
-		"flakes"
+			"flakes"
 	];
 
-# Open ports in the firewall.
-# networking.firewall.allowedTCPPorts = [ ... ];
-# networking.firewall.allowedUDPPorts = [ ... ];
-# Or disable the firewall altogether.
-# networking.firewall.enable = false;
+	# Open ports in the firewall.
+	# networking.firewall.allowedTCPPorts = [ ... ];
+	# networking.firewall.allowedUDPPorts = [ ... ];
+	# Or disable the firewall altogether.
+	# networking.firewall.enable = false;
 
-# Copy the NixOS configuration file and link it from the resulting system
-# (/run/current-system/configuration.nix). This is useful in case you
-# accidentally delete configuration.nix.
-# system.copySystemConfiguration = true;
+	# Copy the NixOS configuration file and link it from the resulting system
+	# (/run/current-system/configuration.nix). This is useful in case you
+	# accidentally delete configuration.nix.
+	# system.copySystemConfiguration = true;
 
-# This option defines the first version of NixOS you have installed on this particular machine,
-# and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
-#
-# Most users should NEVER change this value after the initial install, for any reason,
-# even if you've upgraded your system to a new NixOS release.
-#
-# This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
-# so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
-# to actually do that.
-#
-# This value being lower than the current NixOS release does NOT mean your system is
-# out of date, out of support, or vulnerable.
-#
-# Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
-# and migrated your data accordingly.
-#
-# For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
+	# This option defines the first version of NixOS you have installed on this particular machine,
+	# and is used to maintain compatibility with application data (e.g. databases) created on older NixOS versions.
+	#
+	# Most users should NEVER change this value after the initial install, for any reason,
+	# even if you've upgraded your system to a new NixOS release.
+	#
+	# This value does NOT affect the Nixpkgs version your packages and OS are pulled from,
+	# so changing it will NOT upgrade your system - see https://nixos.org/manual/nixos/stable/#sec-upgrading for how
+	# to actually do that.
+	#
+	# This value being lower than the current NixOS release does NOT mean your system is
+	# out of date, out of support, or vulnerable.
+	#
+	# Do NOT change this value unless you have manually inspected all the changes it would make to your configuration,
+	# and migrated your data accordingly.
+	#
+	# For more information, see `man configuration.nix` or https://nixos.org/manual/nixos/stable/options#opt-system.stateVersion .
 	system.stateVersion = "26.11"; # Did you read the comment?
 
+		services.keyd = {
+			enable = true;
+			keyboards.default = {
+				ids = ["*"];
+				settings = {
+					main = {
+						capslock = "overload(control, esc)";
+						esc = "capslock";
+						leftshift = "leftalt";
+						rightshift = "layer(shift)";
+						leftalt = "layer(shift)";
+						rightalt = "backspace";
+						backspace = "rightalt";
+						"1" = "!";
+						"2" = "@";
+						"3" = "#";
+						"4" = "$";
+						"5" = "%";
+						"6" = "^";
+						"7" = "&";
+						"8" = "*";
+						"9" = "(";
+						"0" = ")";
+					};
+					shift = {
+						"1" = "1";
+						"2" = "2";
+						"3" = "3";
+						"4" = "4";
+						"5" = "5";
+						"6" = "6";
+						"7" = "7";
+						"8" = "8";
+						"9" = "9";
+						"0" = "0";
+					};
+				};
+			};
+		};
 }

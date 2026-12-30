@@ -1,29 +1,37 @@
 {
-  description = "Nixos config flake";
+	description = "Nixos config flake";
 
-  inputs = {
-    nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+	inputs = {
+		nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
 
-    home-manager = {
-      url = "github:nix-community/home-manager";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-  };
+		home-manager = {
+			url = "github:nix-community/home-manager";
+			inputs.nixpkgs.follows = "nixpkgs";
+		};
 
-  outputs = { self, nixpkgs, ... }@inputs: 
-     let 
-	system = "x86_64-linux";
-	pkgs = nixpkgs.legacyPackages.${system};
-     in
-     {
-       # use "nixos", or your hostname as the name of the configuration
-       # it's a better practice than "default" shown in the video
-       nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
-         specialArgs = {inherit inputs;};
-         modules = [
-   	./configuration.nix
-   	inputs.home-manager.nixosModules.default
-         ];
-       };
-     };
-}
+		zen-browser = {
+			url = "github:0xc000022070/zen-browser-flake";
+			inputs.nixpkgs.follows = "nixpkgs";
+		};
+
+		antigravity-nix = {
+			url = "github:jacopone/antigravity-nix";
+			inputs.nixpkgs.follows = "nixpkgs";
+		};
+	};
+
+	outputs = { self, nixpkgs, antigravity-nix, ... }@inputs: 
+	let 
+		system = "x86_64-linux";
+		pkgs = nixpkgs.legacyPackages.${system};
+	in
+	{
+		nixosConfigurations.nixos = nixpkgs.lib.nixosSystem {
+			specialArgs = {inherit inputs;};
+			modules = [
+				./configuration.nix
+				inputs.home-manager.nixosModules.default
+			];
+		};
+	};
+}	
