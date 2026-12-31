@@ -74,9 +74,13 @@
 		shell = pkgs.zsh;
 		isNormalUser = true;
 		description = "adam";
-		extraGroups = ["networkmanager" "wheel"];
+		extraGroups = ["networkmanager" "wheel" "libvirtd"];
 		packages = with pkgs; [];
 	};
+
+	programs.nix-ld.enable = true;
+
+	home-manager.backupFileExtension = "backup";
 
 	home-manager = {
 		extraSpecialArgs = {inherit inputs;};
@@ -142,6 +146,8 @@
 		btop
 		mpv
 		vlc
+		tree
+		alacritty
 		ripgrep
 		basedpyright
 		bash-language-server
@@ -168,6 +174,8 @@
 		inputs.antigravity-nix.packages.x86_64-linux.default
 		inputs.antigravity-nix.packages.x86_64-linux.google-antigravity-ide
 		inputs.antigravity-nix.packages.x86_64-linux.google-antigravity-cli
+		localsend
+		obs-studio
 	];
 
 	# Some programs need SUID wrappers, can be configured further or are
@@ -178,7 +186,18 @@
 	#   enableSSHSupport = true;
 	# };
 
-	# List services that you want to enable:
+	fonts.packages = with pkgs; [
+		nerd-fonts.jetbrains-mono
+			nerd-fonts.fira-code
+			nerd-fonts.caskaydia-cove
+			nerd-fonts.terminess-ttf
+	];
+
+
+	services.gvfs.enable = true;
+
+	services.asusd.enable = true;
+	programs.rog-control-center.enable = true;
 
 	# Enable the OpenSSH daemon.
 	services.openssh.enable = true;
@@ -189,6 +208,12 @@
 		"nix-command"
 			"flakes"
 	];
+
+	virtualisation.libvirtd = {
+		enable = true;
+	};
+	programs.virt-manager.enable = true;
+
 
 	# Open ports in the firewall.
 	# networking.firewall.allowedTCPPorts = [ ... ];
