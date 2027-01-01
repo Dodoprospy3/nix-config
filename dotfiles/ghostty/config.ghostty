@@ -2,8 +2,8 @@
 # Reload with Ctrl+Shift+,
 
 # ── Font ──────────────────────────────────────────────
-# font-family = Terminess Nerd Font 
-# available fonts:
+# font-family = FiraCode Nerd Font Mono 
+# available font names:
 # JetBrainsMono Nerd Font
 # FiraCode Nerd Font Mono
 # CaskaydiaCove Nerd Font Mono
@@ -14,9 +14,9 @@ font-size = 16
 # test
 
 # ── Theme ─────────────────────────────────────────────
-theme = Rose Pine
+theme = iTerm2 Solarized Dark
 
-# popular alternatives: TokyoNight, Gruvbox Dark, Nord, Rose Pine, Kanagawa
+# popular alternatives: TokyoNight, Gruvbox Dark, Nord, Rose Pine, Kanagawa, iTerm2 Solarized Dark
 
 # ── Window ────────────────────────────────────────────
 window-padding-x = 0

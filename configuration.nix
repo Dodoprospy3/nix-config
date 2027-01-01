@@ -1,9 +1,33 @@
 { config, pkgs, inputs, ... }: 
+let
+	# Pinned to commit 7611278452d9b01994293873d2f4d6bb8382faa5
+	tmux-sessionizer-src = pkgs.fetchFromGitHub {
+		owner = "Dodoprospy3";
+		repo = "tmux-sessionizer-tweaked";
+		rev = "7611278452d9b01994293873d2f4d6bb8382faa5";
+		hash = "sha256-4dh7zu89hbEnZjPsr0HhHDGDm4Y4gQMC0gyTbdJKcxw=";
+	};
+
+	tmux-sessionizer-tweaked = pkgs.stdenvNoCC.mkDerivation {
+		pname = "tmux-sessionizer-tweaked";
+		version = "7611278";
+		src = tmux-sessionizer-src;
+
+		dontBuild = true;
+
+		installPhase = ''
+			runHook preInstall
+			install -Dm755 tmux-sessionizer $out/bin/tmux-sessionizer
+			install -Dm644 tmux-sessionizer.conf $out/share/tmux-sessionizer/tmux-sessionizer.conf
+			runHook postInstall
+		'';
+	};
+in
 {
 	imports = [
 		# Include the results of the hardware scan.
 		./hardware-configuration.nix
-			inputs.home-manager.nixosModules.default
+		inputs.qylock.nixosModules.default
 	];
 
 	# Use the systemd-boot EFI boot loader.
@@ -37,9 +61,17 @@
 		LC_TELEPHONE = "en_US.UTF-8";
 		LC_TIME = "en_US.UTF-8";
 	};
-	services.xserver.enable = true;
 
-	services.displayManager.sddm.enable = true;
+	services.xserver = {
+		enable = true;
+		desktopManager.xfce.enable = true;
+	};
+
+	services.displayManager = {
+		defaultSession = "hyprland";
+		sddm.enable = true;
+	};
+
 	programs.hyprland = {
 		enable = true;
 		xwayland.enable = true;
@@ -65,29 +97,44 @@
 	# touchpad support
 	services.libinput.enable = true;
 
+	hardware.bluetooth = {
+		enable = true;
+		powerOnBoot = true;
+	};
+
 	programs.uwsm.enable = true;
 
 	# zsh my beloved
 	programs.zsh.enable = true;
 
+	programs.starship.enable = true;
+
 	users.users."adam" = {
 		shell = pkgs.zsh;
 		isNormalUser = true;
 		description = "adam";
-		extraGroups = ["networkmanager" "wheel" "libvirtd"];
+		extraGroups = ["networkmanager" "wheel" "libvirtd" "bluetooth"];
 		packages = with pkgs; [];
 	};
 
 	programs.nix-ld.enable = true;
 
-	home-manager.backupFileExtension = "backup";
 
-	home-manager = {
-		extraSpecialArgs = {inherit inputs;};
-		users = {
-			"adam" = import ./home.nix;
+	security.polkit.enable = true;
+	systemd.user.services.hyprpolkitagent = {
+		description = "Hyprland Polkit Authentication Agent";
+		wantedBy = [ "graphical-session.target" ];
+		wants = [ "graphical-session.target" ];
+		after = [ "graphical-session.target" ];
+
+		serviceConfig = {
+			Type = "simple";
+			ExecStart = "${pkgs.hyprpolkitagent}/libexec/hyprpolkitagent";
+			Restart = "on-failure";
+			RestartSec = 1;
 		};
 	};
+
 
 	# git
 	programs.git = {
@@ -140,6 +187,8 @@
 		lolcat
 		figlet
 		zoxide
+		fzf
+		tmux-sessionizer-tweaked
 		gimp
 		xdg-utils
 		htop
@@ -176,6 +225,22 @@
 		inputs.antigravity-nix.packages.x86_64-linux.google-antigravity-cli
 		localsend
 		obs-studio
+        hyprlandPlugins.hyprbars
+        hyprlock
+        neovim-qt
+        zed-editor
+        bat
+		bluez
+		blender
+		kdePackages.kdenlive
+	];
+
+	# tmux-sessionizer-tweaked (pinned): declaratively replicate what install.sh does
+	systemd.tmpfiles.rules = [
+		"d /home/adam/.config/tmux-sessionizer 0755 adam users -"
+		"L+ /home/adam/.local/bin/tmux-sessionizer - - - - ${tmux-sessionizer-tweaked}/bin/tmux-sessionizer"
+		"L+ /home/adam/.config/tmux-sessionizer/tmux-sessionizer.conf - - - - ${tmux-sessionizer-src}/tmux-sessionizer.conf"
+		"L+ /home/adam/.oh-my-zsh/custom/plugins/tmux-sessionizer - - - - ${tmux-sessionizer-src}"
 	];
 
 	# Some programs need SUID wrappers, can be configured further or are
@@ -188,11 +253,20 @@
 
 	fonts.packages = with pkgs; [
 		nerd-fonts.jetbrains-mono
-			nerd-fonts.fira-code
-			nerd-fonts.caskaydia-cove
-			nerd-fonts.terminess-ttf
+		nerd-fonts.fira-code
+		nerd-fonts.caskaydia-cove
+		nerd-fonts.terminess-ttf
 	];
 
+	# programs.ladybird.enable = true;
+
+	# qylock
+	programs.qylock = {
+		enable = true;
+		theme = "minecraft";
+		quickshell.enable = false;
+		sddm.enable = true;
+	};
 
 	services.gvfs.enable = true;
 
@@ -203,6 +277,7 @@
 	services.openssh.enable = true;
 
 	programs.ssh.startAgent = true;
+	services.gnome.gcr-ssh-agent.enable = false;
 
 	nix.settings.experimental-features = [
 		"nix-command"
